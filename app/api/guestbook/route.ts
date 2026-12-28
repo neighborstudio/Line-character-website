@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 export const dynamic = "force-dynamic";
 
 const NOT_CONFIGURED =
-  "留言数据库还未配置：请在 Vercel 项目的 Environment Variables 里填入 NEXT_PUBLIC_SUPABASE_URL 和 NEXT_PUBLIC_SUPABASE_ANON_KEY，然后重新部署。";
+  "留言数据库还未配置：请在托管平台的 Environment Variables 里填入 NEXT_PUBLIC_SUPABASE_URL 和 NEXT_PUBLIC_SUPABASE_ANON_KEY，然后重新部署。";
 
 function getSupabase(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -21,22 +21,40 @@ function getSupabase(req: NextRequest) {
 }
 
 const SELECT_FIELDS =
+  "id, name, content, visitor_id, avatar, created_at, message_likes(visitor_id), message_replies(id, message_id, name, content, visitor_id, created_at)";
+const SELECT_FIELDS_FALLBACK =
   "id, name, content, visitor_id, created_at, message_likes(visitor_id), message_replies(id, message_id, name, content, visitor_id, created_at)";
+
+const AVATAR_VALUES = [
+  "/drawings/char-square.png",
+  "/drawings/char-round.png",
+  "/drawings/char-star.png",
+  "/drawings/char-heart.png",
+];
 
 export async function GET(req: NextRequest) {
   const supabase = getSupabase(req);
   if (!supabase) {
     return NextResponse.json({ error: NOT_CONFIGURED }, { status: 503 });
   }
-  const { data, error } = await supabase
+  const first = await supabase
     .from("messages")
     .select(SELECT_FIELDS)
     .order("created_at", { ascending: false })
     .limit(100);
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+  if (!first.error) {
+    return NextResponse.json({ messages: first.data ?? [] });
   }
-  return NextResponse.json({ messages: data ?? [] });
+  // 兼容尚未添加 avatar 列的旧表
+  const fallback = await supabase
+    .from("messages")
+    .select(SELECT_FIELDS_FALLBACK)
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (fallback.error) {
+    return NextResponse.json({ error: fallback.error.message }, { status: 400 });
+  }
+  return NextResponse.json({ messages: fallback.data ?? [] });
 }
 
 export async function POST(req: NextRequest) {
@@ -63,13 +81,25 @@ export async function POST(req: NextRequest) {
       if (!name || !content || name.length > 30 || content.length > 300) {
         return NextResponse.json({ error: "昵称 1–30 字、留言 1–300 字" }, { status: 400 });
       }
-      error = (
-        await supabase.from("messages").insert({
-          name,
-          content,
-          visitor_id: str(body.visitor_id),
-        })
-      ).error;
+      const avatar = AVATAR_VALUES.includes(str(body.avatar)) ? str(body.avatar) : "";
+      const row = {
+        name,
+        content,
+        visitor_id: str(body.visitor_id),
+        avatar,
+      };
+      let insertError = (await supabase.from("messages").insert(row)).error;
+      if (insertError && /avatar/.test(insertError.message)) {
+        // 兼容尚未添加 avatar 列的旧表
+        insertError = (
+          await supabase.from("messages").insert({
+            name,
+            content,
+            visitor_id: str(body.visitor_id),
+          })
+        ).error;
+      }
+      error = insertError;
       break;
     }
     case "like": {

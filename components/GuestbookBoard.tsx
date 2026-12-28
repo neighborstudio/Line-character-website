@@ -17,6 +17,7 @@ type Message = {
   name: string;
   content: string;
   visitor_id: string;
+  avatar?: string;
   created_at: string;
   message_likes: Like[];
   message_replies: Reply[];
@@ -74,6 +75,7 @@ function errText(e: unknown) {
 export default function GuestbookBoard() {
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
+  const [avatar, setAvatar] = useState<string>(AVATARS[0]);
   const [items, setItems] = useState<Message[]>([]);
   const [visitorId, setVisitorId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -94,6 +96,9 @@ export default function GuestbookBoard() {
     setVisitorId(id);
     const savedName = localStorage.getItem("neighbors-guest-name");
     if (savedName) setName(savedName);
+    const savedAvatar = localStorage.getItem("neighbors-guest-avatar");
+    if (savedAvatar && AVATARS.includes(savedAvatar)) setAvatar(savedAvatar);
+    else setAvatar(avatarFor(id));
     const savedAdmin = localStorage.getItem("neighbors-admin-code");
     if (savedAdmin) {
       setAdminCode(savedAdmin);
@@ -150,10 +155,11 @@ export default function GuestbookBoard() {
     try {
       await apiRequest(
         "create",
-        { name: cleanName, content: cleanMessage, visitor_id: visitorId },
+        { name: cleanName, content: cleanMessage, visitor_id: visitorId, avatar },
         headers,
       );
       localStorage.setItem("neighbors-guest-name", cleanName);
+      localStorage.setItem("neighbors-guest-avatar", avatar);
       setMessage("");
       setFeedback("留下啦 ✓");
       await load();
@@ -236,7 +242,7 @@ export default function GuestbookBoard() {
       <form className="moments-compose" onSubmit={handleSubmit}>
         <div className="moments-compose-top">
           <span className="moments-compose-avatar">
-            <img src={avatarFor(visitorId || "me")} alt="" />
+            <img src={avatar} alt="" />
           </span>
           <input
             className="moments-compose-name"
@@ -246,6 +252,20 @@ export default function GuestbookBoard() {
             maxLength={30}
             required
           />
+        </div>
+        <div className="moments-avatar-picker" role="group" aria-label="选择头像">
+          {AVATARS.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              className={`moments-avatar-choice ${avatar === src ? "is-selected" : ""}`}
+              onClick={() => setAvatar(src)}
+              aria-label={`选择第 ${i + 1} 个小人头像`}
+              aria-pressed={avatar === src}
+            >
+              <img src={src} alt="" draggable={false} />
+            </button>
+          ))}
         </div>
         <textarea
           className="moments-compose-text"
@@ -309,7 +329,14 @@ export default function GuestbookBoard() {
             return (
               <article className="moment" key={item.id}>
                 <span className="moment-avatar">
-                  <img src={avatarFor(item.visitor_id || item.name)} alt="" />
+                  <img
+                    src={
+                      item.avatar && AVATARS.includes(item.avatar)
+                        ? item.avatar
+                        : avatarFor(item.visitor_id || item.name)
+                    }
+                    alt=""
+                  />
                 </span>
                 <div className="moment-body">
                   <div className="moment-head">

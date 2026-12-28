@@ -12,12 +12,10 @@
   margin-bottom: 26px;
 }
 
-.portfolio-title {
-  font-family: var(--hand);
-  font-weight: 400;
-  font-size: 40px;
-  line-height: 1.2;
-  color: var(--ink);
+.portfolio-title-img {
+  height: 44px;
+  width: auto;
+  display: block;
 }
 
 .portfolio-actions {
@@ -62,6 +60,12 @@
 .pf-btn:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+@media (max-width: 560px) {
+  .portfolio-title-img {
+    height: 36px;
+  }
 }
 
 .pf-admin-input {

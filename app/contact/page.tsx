@@ -207,7 +207,12 @@ export default function ContactPage() {
     <SiteShell>
       <div className="container portfolio-page">
         <div className="portfolio-top">
-          <h1 className="portfolio-title">Portfolio</h1>
+          <img
+            src="/drawings/title-portfolio.png"
+            alt="Portfolio"
+            className="hand-text portfolio-title-img"
+            draggable={false}
+          />
           <div className="portfolio-actions">
             {admin ? (
               <>

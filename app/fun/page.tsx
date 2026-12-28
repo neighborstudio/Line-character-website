@@ -7,7 +7,12 @@ export default function FunPage() {
     <SiteShell>
       <div className="container fun-page">
         <div className="fun-head">
-          <h1 className="fun-title">Fun corner</h1>
+          <img
+            src="/drawings/title-fun-corner.png"
+            alt="Fun corner"
+            className="hand-text fun-title-img"
+            draggable={false}
+          />
         </div>
 
         <div className="fun-folder">

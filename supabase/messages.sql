@@ -10,6 +10,7 @@ create table if not exists public.messages (
 );
 
 alter table public.messages add column if not exists visitor_id text not null default '';
+alter table public.messages add column if not exists avatar text not null default '';
 
 create table if not exists public.message_likes (
   id uuid primary key default gen_random_uuid(),

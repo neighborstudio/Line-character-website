@@ -10,14 +10,11 @@
   margin-bottom: 28px;
 }
 
-.fun-title {
-  font-family: var(--hand);
-  font-weight: 400;
-  font-size: 40px;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  color: var(--ink);
-  text-align: center;
+.fun-title-img {
+  height: 44px;
+  width: auto;
+  display: block;
+  margin: 0 auto;
 }
 
 .fun-folder {
@@ -458,8 +455,8 @@
 }
 
 @media (max-width: 560px) {
-  .fun-title {
-    font-size: 34px;
+  .fun-title-img {
+    height: 36px;
   }
   .fun-folder,
   .fun-card {
