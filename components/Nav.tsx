@@ -7,7 +7,7 @@ const items = [
   { href: "/about", icon: "icon-about", label: "About" },
   { href: "/guestbook", icon: "icon-messages", label: "Messages" },
   { href: "/contact", icon: "icon-contact", label: "Contact" },
-  { href: "/polaroid", icon: "icon-polaroid", label: "Polaroid" },
+  { href: "/fun", icon: "icon-polaroid", label: "Fun corner" },
 ];
 
 export default function Nav() {
