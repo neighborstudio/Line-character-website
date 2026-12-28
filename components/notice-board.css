@@ -1,0 +1,136 @@
+/* 公告栏管理员模式 */
+.notice-admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 34px;
+  margin-bottom: 16px;
+}
+
+.notice-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.notice-admin-tag {
+  font-family: var(--hand);
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-right: 4px;
+}
+
+.notice-admin-btn {
+  font-family: var(--hand);
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.notice-admin-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.notice-admin-btn.is-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.notice-admin-btn.is-primary:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.notice-admin-btn.is-entry {
+  border-color: var(--line-soft);
+  color: var(--ink-soft);
+  font-size: 13px;
+  padding: 4px 12px;
+}
+
+.notice-admin-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.notice-admin-input {
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 10px;
+  font-size: 13px;
+  outline: none;
+  width: 130px;
+}
+
+.notice-admin-input:focus {
+  border-color: var(--line);
+}
+
+.notice-admin-status {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.notice-edit-text {
+  width: 100%;
+  min-height: 36vh;
+  border: 1px dashed var(--line-soft);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 14px 16px;
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.9;
+  outline: none;
+  resize: vertical;
+}
+
+.notice-edit-text:focus {
+  border-color: var(--line);
+}
+
+.notice-announcements-body p {
+  white-space: pre-wrap;
+}
+
+.notice-work-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notice-work-edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notice-work-edit .notice-admin-input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.notice-work-edit .notice-admin-btn {
+  padding: 5px 10px;
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .notice-admin-bar {
+    justify-content: flex-start;
+  }
+}

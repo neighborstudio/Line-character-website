@@ -1,0 +1,80 @@
+/* 右上角小电话与联系浮层 */
+.nav-phone-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.nav-contact-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+}
+
+.nav-contact-pop {
+  position: fixed;
+  top: 82px;
+  right: max(24px, calc((100vw - var(--container-w)) / 2));
+  z-index: 41;
+  width: min(300px, calc(100vw - 48px));
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: 0 12px 32px rgba(26, 26, 26, 0.12);
+}
+
+.nav-contact-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.nav-contact-pop-title {
+  font-family: var(--hand);
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.nav-contact-pop-close {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.nav-contact-pop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.nav-contact-pop-row small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.nav-contact-pop-row strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  word-break: break-all;
+}
+
+@media (max-width: 640px) {
+  .nav-links {
+    gap: 8px;
+  }
+  .nav-contact-pop {
+    top: 70px;
+    right: 16px;
+  }
+}

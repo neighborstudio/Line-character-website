@@ -1,6 +1,7 @@
 import Link from "next/link";
 import SiteShell from "@/components/SiteShell";
 import HandText from "@/components/HandText";
+import "./home-contact.css";
 
 export default function HomePage() {
   return (
@@ -20,6 +21,12 @@ export default function HomePage() {
             </span>
             <span className="about-word">start</span>
           </Link>
+        </div>
+
+        <div className="home-contact">
+          <a href="mailto:ink000608bp@qq.com">ink000608bp@qq.com</a>
+          <span className="home-contact-dot">·</span>
+          <span>小红书 63016955145</span>
         </div>
       </div>
     </SiteShell>

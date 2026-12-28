@@ -1,0 +1,25 @@
+.home-contact {
+  margin-top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+  font-family: var(--hand);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.home-contact a {
+  color: var(--ink);
+  border-bottom: 1px solid var(--line-soft);
+  padding-bottom: 2px;
+}
+
+.home-contact a:hover {
+  border-color: var(--ink);
+}
+
+.home-contact-dot {
+  color: var(--line-soft);
+}

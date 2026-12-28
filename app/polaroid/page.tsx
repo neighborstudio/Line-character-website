@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import SiteShell from "@/components/SiteShell";
 import HandText from "@/components/HandText";
+import "../fun/fun.css";
 
 type Mode = "characters" | "upload" | "camera";
 type PaperStyle = "names" | "characters" | "brand" | "plain";
@@ -289,6 +291,9 @@ export default function PolaroidPage() {
   return (
     <SiteShell>
       <div className="container polaroid-page">
+        <Link href="/fun" className="fun-back" style={{ marginBottom: 14 }}>
+          ← Fun corner
+        </Link>
         <div className="polaroid-head">
           <h1 className="polaroid-title">
             <HandText file="title-polaroid" height={68} alt="Polaroid" />

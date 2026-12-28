@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import "./guestbook-moments.css";
 
 type Like = { visitor_id: string };
 type Reply = {
@@ -20,6 +21,19 @@ type Message = {
   message_likes: Like[];
   message_replies: Reply[];
 };
+
+const AVATARS = [
+  "/drawings/char-square.png",
+  "/drawings/char-round.png",
+  "/drawings/char-star.png",
+  "/drawings/char-heart.png",
+];
+
+function avatarFor(key: string) {
+  let sum = 0;
+  for (let i = 0; i < key.length; i++) sum += key.charCodeAt(i);
+  return AVATARS[sum % AVATARS.length];
+}
 
 function formatDate(value: string) {
   const d = new Date(value);
@@ -218,133 +232,131 @@ export default function GuestbookBoard() {
   }
 
   return (
-    <div className="guestbook-layout">
-      <form onSubmit={handleSubmit}>
-        {feedback && <div className="notice">{feedback}</div>}
-        <div className="field">
-          <label htmlFor="guest-name">你的昵称</label>
+    <div className="moments">
+      <form className="moments-compose" onSubmit={handleSubmit}>
+        <div className="moments-compose-top">
+          <span className="moments-compose-avatar">
+            <img src={avatarFor(visitorId || "me")} alt="" />
+          </span>
           <input
-            id="guest-name"
+            className="moments-compose-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="怎么称呼你？"
+            placeholder="你的昵称"
             maxLength={30}
             required
           />
         </div>
-        <div className="field">
-          <label htmlFor="guest-message">想说的话</label>
-          <textarea
-            id="guest-message"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="留下一句温柔的话吧…"
-            maxLength={300}
-            required
-          />
+        <textarea
+          className="moments-compose-text"
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="留下一句温柔的话吧…"
+          maxLength={300}
+          required
+        />
+        <div className="moments-compose-foot">
+          <span className="moments-feedback">{feedback}</span>
+          <button type="submit" className="moments-send" disabled={sending}>
+            {sending ? "Sending…" : "发送"}
+          </button>
         </div>
-        <button type="submit" className="btn" disabled={sending}>
-          {sending ? "Sending…" : "Send Message →"}
-        </button>
       </form>
 
-      <div>
-        <div className="section-head">
-          <h2>大家说的话</h2>
-          <div className="section-head-right">
-            <span style={{ fontSize: 11, letterSpacing: "0.16em", color: "#5c5852" }}>
-              {loading ? "LOADING" : `${items.length} MESSAGES`}
-            </span>
-            <button type="button" className="mini-btn" onClick={() => setShowAdmin((v) => !v)}>
-              {isAdmin ? "管理模式" : "管理"}
-            </button>
-          </div>
+      <div className="moments-bar">
+        <span className="moments-bar-title">大家说的话</span>
+        <div className="moments-bar-right">
+          <span className="moments-count">{loading ? "LOADING" : `${items.length} MESSAGES`}</span>
+          <button type="button" className="moments-mini" onClick={() => setShowAdmin((v) => !v)}>
+            {isAdmin ? "管理模式" : "管理"}
+          </button>
         </div>
+      </div>
 
-        {showAdmin && (
-          <div className="admin-bar">
-            <input
-              type="password"
-              value={adminInput}
-              onChange={(e) => setAdminInput(e.target.value)}
-              placeholder="管理员口令"
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  applyAdmin();
-                }
-              }}
-            />
-            <button type="button" className="mini-btn" onClick={applyAdmin}>
-              确定
+      {showAdmin && (
+        <div className="moments-admin">
+          <input
+            type="password"
+            value={adminInput}
+            onChange={(e) => setAdminInput(e.target.value)}
+            placeholder="管理员口令"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                applyAdmin();
+              }
+            }}
+          />
+          <button type="button" className="moments-mini" onClick={applyAdmin}>
+            确定
+          </button>
+          {isAdmin && (
+            <button type="button" className="moments-mini" onClick={exitAdmin}>
+              退出
             </button>
-            {isAdmin && (
-              <button type="button" className="mini-btn" onClick={exitAdmin}>
-                退出
-              </button>
-            )}
-          </div>
-        )}
+          )}
+        </div>
+      )}
 
-        <div className="messages-grid">
-          {loading ? (
-            <div className="notice">正在读取留言…</div>
-          ) : items.length === 0 ? (
-            <div className="notice">还没有留言，来写下第一句吧。</div>
-          ) : (
-            items.map((item) => {
-              const liked = item.message_likes.some((l) => l.visitor_id === visitorId);
-              return (
-                <article className="message-card" key={item.id}>
-                  <div className="message-top">
-                    <div className="message-meta">
-                      <span className="who">{item.name}</span>
-                      <span className="message-date">{formatDate(item.created_at)}</span>
-                    </div>
-                    {canDelete(item.visitor_id) && (
-                      <button
-                        type="button"
-                        className="mini-btn"
-                        onClick={() => deleteRow("messages", item.id)}
-                        aria-label="删除留言"
-                      >
-                        删除
-                      </button>
-                    )}
+      <div className="moments-feed">
+        {loading ? (
+          <div className="moments-empty">正在读取留言…</div>
+        ) : items.length === 0 ? (
+          <div className="moments-empty">还没有留言，来写下第一句吧。</div>
+        ) : (
+          items.map((item) => {
+            const liked = item.message_likes.some((l) => l.visitor_id === visitorId);
+            return (
+              <article className="moment" key={item.id}>
+                <span className="moment-avatar">
+                  <img src={avatarFor(item.visitor_id || item.name)} alt="" />
+                </span>
+                <div className="moment-body">
+                  <div className="moment-head">
+                    <span className="moment-name">{item.name}</span>
+                    <span className="moment-date">{formatDate(item.created_at)}</span>
                   </div>
-                  <p className="message-text">{item.content}</p>
-                  <div className="message-actions">
+                  <p className="moment-text">{item.content}</p>
+
+                  <div className="moment-actions">
                     <button
                       type="button"
-                      className={`mini-btn ${liked ? "is-liked" : ""}`}
+                      className={`moment-action ${liked ? "is-liked" : ""}`}
                       onClick={() => toggleLike(item)}
                     >
                       {liked ? "♥" : "♡"} {item.message_likes.length}
                     </button>
                     <button
                       type="button"
-                      className="mini-btn"
+                      className="moment-action"
                       onClick={() => setReplyTo(replyTo === item.id ? null : item.id)}
                     >
-                      回复 {item.message_replies.length > 0 ? item.message_replies.length : ""}
+                      评论 {item.message_replies.length > 0 ? item.message_replies.length : ""}
                     </button>
+                    {canDelete(item.visitor_id) && (
+                      <button
+                        type="button"
+                        className="moment-action moment-delete"
+                        onClick={() => deleteRow("messages", item.id)}
+                      >
+                        删除
+                      </button>
+                    )}
                   </div>
 
                   {item.message_replies.length > 0 && (
-                    <div className="reply-list">
+                    <div className="moment-comments">
                       {item.message_replies.map((r) => (
-                        <div className="reply-item" key={r.id}>
-                          <div>
-                            <span className="reply-name">{r.name}</span>
-                            <span className="reply-date">{formatDate(r.created_at)}</span>
-                            <span className="reply-content">{r.content}</span>
-                          </div>
+                        <div className="moment-comment" key={r.id}>
+                          <span>
+                            <b>{r.name}</b>
+                            {r.content}
+                          </span>
                           {canDelete(r.visitor_id) && (
                             <button
                               type="button"
-                              className="mini-btn"
                               onClick={() => deleteRow("message_replies", r.id)}
-                              aria-label="删除回复"
+                              aria-label="删除评论"
                             >
                               ×
                             </button>
@@ -355,40 +367,28 @@ export default function GuestbookBoard() {
                   )}
 
                   {replyTo === item.id && (
-                    <div className="reply-form">
+                    <div className="moment-reply-form">
                       <textarea
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
-                        placeholder="回复一句…"
+                        placeholder="评论一句…"
                         maxLength={200}
-                        rows={2}
+                        rows={1}
                       />
-                      <div className="reply-form-actions">
-                        <button
-                          type="button"
-                          className="mini-btn"
-                          onClick={() => {
-                            setReplyTo(null);
-                            setReplyText("");
-                          }}
-                        >
-                          取消
-                        </button>
-                        <button
-                          type="button"
-                          className="mini-btn is-primary"
-                          onClick={() => submitReply(item.id)}
-                        >
-                          发送
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        className="moments-mini"
+                        onClick={() => submitReply(item.id)}
+                      >
+                        发送
+                      </button>
                     </div>
                   )}
-                </article>
-              );
-            })
-          )}
-        </div>
+                </div>
+              </article>
+            );
+          })
+        )}
       </div>
     </div>
   );
