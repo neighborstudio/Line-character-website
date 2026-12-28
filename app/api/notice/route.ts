@@ -14,10 +14,12 @@ function getSupabase(adminCode?: string) {
   });
 }
 
+const NO_CACHE = { "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0" };
+
 export async function GET() {
   const supabase = getSupabase();
   if (!supabase) {
-    return NextResponse.json({ notice: "", works: [] });
+    return NextResponse.json({ notice: "", works: [], portfolio: [], initialized: false }, { headers: NO_CACHE });
   }
   const { data, error } = await supabase
     .from("notice_state")
@@ -25,13 +27,17 @@ export async function GET() {
     .eq("id", 1)
     .maybeSingle();
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ error: error.message }, { status: 400, headers: NO_CACHE });
   }
-  return NextResponse.json({
-    notice: typeof data?.notice === "string" ? data.notice : "",
-    works: Array.isArray(data?.works) ? data.works : [],
-    portfolio: Array.isArray(data?.portfolio) ? data.portfolio : [],
-  });
+  return NextResponse.json(
+    {
+      notice: typeof data?.notice === "string" ? data.notice : "",
+      works: Array.isArray(data?.works) ? data.works : [],
+      portfolio: Array.isArray(data?.portfolio) ? data.portfolio : [],
+      initialized: Boolean(data),
+    },
+    { headers: NO_CACHE },
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -39,17 +45,17 @@ export async function POST(req: NextRequest) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "请求格式错误" }, { status: 400 });
+    return NextResponse.json({ error: "请求格式错误" }, { status: 400, headers: NO_CACHE });
   }
 
   const adminCode = typeof body.adminCode === "string" ? body.adminCode : "";
   if (adminCode !== ADMIN_CODE) {
-    return NextResponse.json({ error: "管理员口令不正确" }, { status: 403 });
+    return NextResponse.json({ error: "管理员口令不正确" }, { status: 403, headers: NO_CACHE });
   }
 
   const supabase = getSupabase(adminCode);
   if (!supabase) {
-    return NextResponse.json({ error: "数据库未配置" }, { status: 503 });
+    return NextResponse.json({ error: "数据库未配置" }, { status: 503, headers: NO_CACHE });
   }
 
   const { data: existing } = await supabase
@@ -85,7 +91,7 @@ export async function POST(req: NextRequest) {
     updated_at: new Date().toISOString(),
   });
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ error: error.message }, { status: 400, headers: NO_CACHE });
   }
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true }, { headers: NO_CACHE });
 }

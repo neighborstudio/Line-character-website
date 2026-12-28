@@ -86,6 +86,7 @@ export default function GuestbookBoard() {
   const [showAdmin, setShowAdmin] = useState(false);
   const [adminInput, setAdminInput] = useState("");
   const [adminCode, setAdminCode] = useState("");
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
 
   useEffect(() => {
     let id = localStorage.getItem("neighbors-visitor-id");
@@ -241,9 +242,36 @@ export default function GuestbookBoard() {
     <div className="moments">
       <form className="moments-compose" onSubmit={handleSubmit}>
         <div className="moments-compose-top">
-          <span className="moments-compose-avatar">
-            <img src={avatar} alt="" />
-          </span>
+          <div className="moments-avatar-wrap">
+            <button
+              type="button"
+              className="moments-compose-avatar"
+              onClick={() => setAvatarPickerOpen((v) => !v)}
+              aria-label="点击更换头像"
+              aria-expanded={avatarPickerOpen}
+            >
+              <img src={avatar} alt="" />
+            </button>
+            {avatarPickerOpen && (
+              <div className="moments-avatar-pop" role="group" aria-label="选择头像">
+                {AVATARS.map((src, i) => (
+                  <button
+                    key={src}
+                    type="button"
+                    className={`moments-avatar-choice ${avatar === src ? "is-selected" : ""}`}
+                    onClick={() => {
+                      setAvatar(src);
+                      setAvatarPickerOpen(false);
+                    }}
+                    aria-label={`选择第 ${i + 1} 个小人头像`}
+                    aria-pressed={avatar === src}
+                  >
+                    <img src={src} alt="" draggable={false} />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <input
             className="moments-compose-name"
             value={name}
@@ -252,20 +280,6 @@ export default function GuestbookBoard() {
             maxLength={30}
             required
           />
-        </div>
-        <div className="moments-avatar-picker" role="group" aria-label="选择头像">
-          {AVATARS.map((src, i) => (
-            <button
-              key={src}
-              type="button"
-              className={`moments-avatar-choice ${avatar === src ? "is-selected" : ""}`}
-              onClick={() => setAvatar(src)}
-              aria-label={`选择第 ${i + 1} 个小人头像`}
-              aria-pressed={avatar === src}
-            >
-              <img src={src} alt="" draggable={false} />
-            </button>
-          ))}
         </div>
         <textarea
           className="moments-compose-text"

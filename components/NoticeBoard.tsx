@@ -53,14 +53,15 @@ export default function NoticeBoard() {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
   const [open, setOpen] = useState<Piece | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
   const fileRefs = useRef<Record<number, HTMLInputElement | null>>({});
 
-  useEffect(() => {
-    fetch("/api/notice")
+  const loadLatest = () =>
+    fetch("/api/notice", { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
         if (typeof d.notice === "string") setNotice(d.notice);
-        if (Array.isArray(d.works) && d.works.length > 0) {
+        if (Array.isArray(d.works) && (d.works.length > 0 || d.initialized)) {
           setPieces(
             d.works.map((w: Record<string, unknown>, i: number) => ({
               src: typeof w.src === "string" ? w.src : DEFAULT_PIECES[i % DEFAULT_PIECES.length].src,
@@ -71,6 +72,9 @@ export default function NoticeBoard() {
         }
       })
       .catch(() => {});
+
+  useEffect(() => {
+    loadLatest();
   }, []);
 
   useEffect(() => {
@@ -88,6 +92,7 @@ export default function NoticeBoard() {
       setLoginOpen(false);
       setCodeInput("");
       setStatus("");
+      loadLatest();
     } else {
       setStatus("口令不对，再试一次");
     }
@@ -129,6 +134,15 @@ export default function NoticeBoard() {
 
   function updateTitle(index: number, title: string) {
     setPieces((prev) => prev.map((p, i) => (i === index ? { ...p, title } : p)));
+  }
+
+  function removePiece(index: number) {
+    setPieces((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function addPiece(piece: Piece) {
+    setPieces((prev) => (prev.length >= 12 ? prev : [...prev, piece]));
+    setAddOpen(false);
   }
 
   return (
@@ -203,7 +217,7 @@ export default function NoticeBoard() {
             <p className="notice-col-label">WORKS</p>
             <div className="notice-works-grid">
               {pieces.map((piece, index) => (
-                <div className="notice-work-slot" key={`${piece.title}-${index}`}>
+                <div className="notice-work-slot" key={index}>
                   <button
                     type="button"
                     className="notice-work-btn"
@@ -238,11 +252,45 @@ export default function NoticeBoard() {
                       >
                         换图
                       </button>
+                      <button
+                        type="button"
+                        className="notice-admin-btn"
+                        onClick={() => removePiece(index)}
+                      >
+                        删除
+                      </button>
                     </div>
                   )}
                 </div>
               ))}
             </div>
+            {admin && (
+              <div className="notice-works-add">
+                <button
+                  type="button"
+                  className="notice-admin-btn is-primary"
+                  onClick={() => setAddOpen((v) => !v)}
+                  disabled={pieces.length >= 12}
+                >
+                  + 添加小人
+                </button>
+                {addOpen && (
+                  <div className="notice-add-choices">
+                    {DEFAULT_PIECES.map((p) => (
+                      <button
+                        key={p.title}
+                        type="button"
+                        className="notice-add-choice"
+                        onClick={() => addPiece({ ...p, captionFile: undefined })}
+                      >
+                        <img src={p.src} alt="" />
+                        <span>{p.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
         </div>
       </div>

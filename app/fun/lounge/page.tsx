@@ -21,12 +21,54 @@ const ACTIONS: { id: Action; label: string }[] = [
 ];
 
 const LINES: Record<Action, string[]> = {
-  reading: ["just one more page…", "this part is so good", "shhh, I'm reading"],
-  sleeping: ["z z z…", "five more minutes…", "I had the nicest dream"],
-  tea: ["want some tea?", "it's still warm", "careful, it's hot"],
-  dream: ["what are you thinking?", "somewhere quiet…", "I'm just daydreaming"],
-  wave: ["hi there!", "come sit with us", "good to see you"],
-  stretch: ["ah, that feels good", "a little sleepy…", "let's take a break"],
+  reading: [
+    "{other}, just one more page…",
+    "this part is so good, {other}",
+    "shhh, I'm reading",
+    "{other}, come look at this picture",
+    "I could read all afternoon",
+    "{other}, don't distract me… maybe",
+  ],
+  sleeping: [
+    "z z z…",
+    "five more minutes, {other}",
+    "I had the nicest dream about {other}",
+    "{other}, cover me with the blanket",
+    "so cozy here…",
+    "don't wake me up yet",
+  ],
+  tea: [
+    "{other}, want some tea?",
+    "it's still warm, {other}",
+    "careful, it's hot",
+    "{other}, sit down and have a cup",
+    "I made it just for you",
+    "milk or no milk, {other}?",
+  ],
+  dream: [
+    "{other}, what are you thinking?",
+    "somewhere quiet…",
+    "I'm just daydreaming",
+    "{other}, remember that day?",
+    "I wonder what's outside",
+    "everything feels soft today",
+  ],
+  wave: [
+    "hi there, {other}!",
+    "{other}, come sit with us",
+    "good to see you",
+    "hey! over here",
+    "{other}, you made it!",
+    "welcome home",
+  ],
+  stretch: [
+    "ah, that feels good",
+    "a little sleepy…",
+    "{other}, let's take a break",
+    "my arms feel so stiff",
+    "time for a little pause",
+    "{other}, shall we go outside?",
+  ],
 };
 
 const SCENES: { id: Scene; label: string }[] = [
@@ -63,6 +105,13 @@ const DEFAULT_WORKS: Work[] = [
 
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function resolveLine(text: string, index: number) {
+  if (!text.includes("{other}")) return text;
+  const others = PEOPLE.map((p, i) => ({ name: p.name, i })).filter((x) => x.i !== index);
+  const target = others[(index + text.length) % others.length];
+  return text.replaceAll("{other}", target.name);
 }
 
 function randomActions(prev: Action[]): Action[] {
@@ -205,7 +254,8 @@ function SceneArt({ scene }: { scene: Scene }) {
       <circle cx="132" cy="90" r="17" />
       <path d="M132 73v34M115 90h34" strokeOpacity="0.5" />
       <rect x="214" y="82" width="152" height="10" rx="2" />
-      <path d="M226 82V56h12v26M242 82V62h9v20M255 82V50h11v32M270 82V60h14v22M288 82V54h10v28M302 82V64h13v18M319 82V57h11v25M334 82V66h12v16" />
+      <path d="M226 82V56h12v26M242 82V62h9v20M270 82V60h14v22M288 82V54h10v28M302 82V64h13v18M319 82V57h11v25M334 82V66h12v16" />
+      <path d="M252 82V46h16v36M252 52h16" strokeWidth="2.8" />
       <rect x="214" y="154" width="152" height="10" rx="2" />
       <path d="M232 154v-24h14v24M250 154v-18h10v18M264 154v-28h12v28M280 154v-20h14v20" />
       <circle cx="330" cy="138" r="10" />
@@ -231,12 +281,7 @@ function SceneArt({ scene }: { scene: Scene }) {
   );
 }
 
-const BOOK_POS: Record<Scene, { left: string; top: string }> = {
-  living: { left: "35%", top: "14%" },
-  bedroom: { left: "20%", top: "52%" },
-  cafe: { left: "13%", top: "45%" },
-  garden: { left: "18%", top: "60%" },
-};
+const BOOK_POS = { left: "41%", top: "11%", width: "7%", height: "11.5%" };
 
 export default function LoungePage() {
   const [scene, setScene] = useState<Scene>("living");
@@ -351,7 +396,6 @@ export default function LoungePage() {
 
   const current = works[bookIndex] ?? works[0];
   const nextWork = works[(bookIndex + 1) % works.length];
-  const bookPos = BOOK_POS[scene];
 
   return (
     <SiteShell>
@@ -387,19 +431,19 @@ export default function LoungePage() {
           >
             <SceneArt scene={scene} />
 
-            <button
-              type="button"
-              className="lounge-book-hotspot"
-              style={bookPos}
-              onClick={(e) => {
-                e.stopPropagation();
-                openBookModal();
-              }}
-              title="打开迷你作品集"
-              aria-label="打开迷你作品集"
-            >
-              <span>book</span>
-            </button>
+            {scene === "living" && (
+              <button
+                type="button"
+                className="lounge-book-hotspot"
+                style={BOOK_POS}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openBookModal();
+                }}
+                title="点这本书打开迷你作品集"
+                aria-label="打开迷你作品集"
+              />
+            )}
 
             {PEOPLE.map((person, index) => (
               <button
@@ -446,7 +490,7 @@ export default function LoungePage() {
                           className={`lounge-panel-line ${lines[index] === text ? "is-on" : ""}`}
                           onClick={() => chooseLine(index, text)}
                         >
-                          “{text}”
+                          “{resolveLine(text, index)}”
                         </button>
                       ))}
                     </span>
@@ -462,11 +506,12 @@ export default function LoungePage() {
                           : ""
                     }`}
                   >
-                    {lines[index]}
+                    <b>{person.name}:</b> {resolveLine(lines[index], index)}
                   </span>
                 )}
                 <ActionProp action={actions[index]} />
                 <img src={person.img} alt={person.name} draggable={false} />
+                <span className="lounge-person-name">{person.name}</span>
               </button>
             ))}
           </div>
