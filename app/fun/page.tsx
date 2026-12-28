@@ -49,14 +49,17 @@ export default function FunPage() {
               <span className="fun-label">Wheel</span>
             </Link>
 
-            <div className="fun-tile" aria-hidden="true">
-              <span className="fun-icon is-soon">
-                <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                  <path d="M20 13v14M13 20h14" />
+            <Link href="/fun/lounge" className="fun-tile">
+              <span className="fun-icon">
+                <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 20v-4a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v4" />
+                  <path d="M6 22a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v6H6z" />
+                  <path d="M9 28v3M31 28v3" />
+                  <path d="M12 22v-2h16v2" />
                 </svg>
               </span>
-              <span className="fun-label is-soon">Soon</span>
-            </div>
+              <span className="fun-label">Lounge</span>
+            </Link>
           </div>
         </div>
       </div>

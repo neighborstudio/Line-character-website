@@ -1,0 +1,193 @@
+/* Lounge — 黑白客厅，四个小人随机动作，点击弹对话框 */
+
+.lounge-room {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  aspect-ratio: 600 / 380;
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.lounge-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.lounge-person {
+  position: absolute;
+  width: 15%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.5s ease;
+  z-index: 2;
+}
+
+.lounge-person img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(26, 26, 26, 0.08));
+  transition: transform 0.6s ease;
+}
+
+.lounge-person:hover img {
+  transform: translateY(-3px);
+}
+
+.lounge-person-1 { left: 15%; top: 44%; }
+.lounge-person-2 { left: 33%; top: 44%; }
+.lounge-person-3 { left: 65%; top: 45%; }
+.lounge-person-4 { left: 80%; top: 65%; width: 12%; }
+
+.lounge-person-3 .lounge-prop {
+  right: auto;
+  left: -20%;
+}
+
+.lounge-person.is-sleeping img {
+  transform: rotate(-14deg) translateY(4px);
+}
+.lounge-person.is-reading img {
+  transform: rotate(6deg);
+}
+.lounge-person.is-stretch img {
+  transform: rotate(-8deg) scale(1.04);
+}
+.lounge-person.is-wave img {
+  transform: rotate(5deg);
+}
+
+.lounge-prop {
+  position: absolute;
+  width: 54%;
+  height: auto;
+  bottom: 2%;
+  right: -22%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.lounge-person-1 .lounge-prop,
+.lounge-person-2 .lounge-prop {
+  bottom: 2%;
+  right: -18%;
+}
+
+.lounge-zzz,
+.lounge-dots {
+  position: absolute;
+  top: -16%;
+  right: -18%;
+  font-family: var(--hand);
+  font-size: clamp(12px, 2.3vw, 18px);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.lounge-dots {
+  top: -14%;
+  right: -6%;
+  font-size: clamp(16px, 3vw, 24px);
+}
+
+.lounge-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 120px;
+  max-width: 185px;
+  padding: 9px 13px;
+  background: #ffffff;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  font-family: var(--hand);
+  font-size: clamp(12px, 2.2vw, 15px);
+  line-height: 1.35;
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(26, 26, 26, 0.09);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.lounge-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 7px solid transparent;
+  border-top-color: var(--line);
+}
+
+.lounge-person-1 .lounge-bubble {
+  left: -10%;
+  transform: none;
+}
+.lounge-person-1 .lounge-bubble::after {
+  left: 32%;
+}
+.lounge-person-4 .lounge-bubble {
+  left: auto;
+  right: -10%;
+  transform: none;
+}
+.lounge-person-4 .lounge-bubble::after {
+  left: auto;
+  right: 28%;
+  transform: none;
+}
+
+.lounge-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 18px;
+  font-family: var(--hand);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.lounge-shuffle {
+  font-family: var(--hand);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 16px;
+  cursor: pointer;
+}
+
+.lounge-shuffle:hover {
+  background: var(--cream);
+}
+
+@media (max-width: 560px) {
+  .lounge-room {
+    border-radius: 16px;
+  }
+  .lounge-bubble {
+    min-width: 100px;
+    max-width: 140px;
+    padding: 7px 9px;
+    white-space: normal;
+  }
+}

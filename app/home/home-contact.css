@@ -1,25 +1,100 @@
-.home-contact {
-  margin-top: 56px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px 22px;
+/* 首页右上角 About us 与联系小页 */
+.home-stage {
+  position: relative;
+}
+
+.home-corner {
+  position: absolute;
+  top: 22px;
+  right: 0;
+  z-index: 20;
+}
+
+.home-about-link {
+  border: 0;
+  background: none;
+  padding: 2px 0 4px;
   font-family: var(--hand);
-  font-size: 14px;
+  font-size: 17px;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  cursor: pointer;
+  letter-spacing: 0.01em;
+}
+
+.home-about-link:hover {
+  opacity: 0.65;
+}
+
+.home-about-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: transparent;
+}
+
+.home-about-pop {
+  position: absolute;
+  top: 38px;
+  right: 0;
+  z-index: 41;
+  width: min(300px, calc(100vw - 48px));
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: 0 12px 32px rgba(26, 26, 26, 0.12);
+}
+
+.home-about-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.home-about-pop-title {
+  font-family: var(--hand);
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.home-about-pop-close {
+  border: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.home-about-pop-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.home-about-pop-row small {
+  font-size: 11px;
+  letter-spacing: 0.08em;
   color: var(--ink-soft);
 }
 
-.home-contact a {
+.home-about-pop-row strong {
+  font-size: 14px;
+  font-weight: 500;
   color: var(--ink);
-  border-bottom: 1px solid var(--line-soft);
-  padding-bottom: 2px;
+  word-break: break-all;
 }
 
-.home-contact a:hover {
-  border-color: var(--ink);
-}
-
-.home-contact-dot {
-  color: var(--line-soft);
+@media (max-width: 640px) {
+  .home-corner {
+    top: 14px;
+    right: 0;
+  }
+  .home-about-pop {
+    right: 0;
+  }
 }

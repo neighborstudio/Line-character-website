@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import HandText from "./HandText";
-import "./nav-extra.css";
 
 const items = [
   { href: "/home", icon: "icon-home", label: "Home" },
@@ -15,8 +13,6 @@ const items = [
 ];
 
 export default function Nav() {
-  const [contactOpen, setContactOpen] = useState(false);
-
   return (
     <header className="nav">
       <div className="container nav-inner">
@@ -40,43 +36,8 @@ export default function Nav() {
               />
             </Link>
           ))}
-          <button
-            type="button"
-            className="nav-item nav-phone-btn"
-            aria-label="Contact"
-            onClick={() => setContactOpen((v) => !v)}
-          >
-            <img src="/drawings/icon-phone.svg" alt="" className="nav-icon" draggable={false} />
-          </button>
         </nav>
       </div>
-
-      {contactOpen && (
-        <>
-          <div className="nav-contact-mask" onClick={() => setContactOpen(false)} />
-          <div className="nav-contact-pop" role="dialog" aria-label="联系方式">
-            <div className="nav-contact-pop-head">
-              <span className="nav-contact-pop-title">Contact</span>
-              <button
-                type="button"
-                className="nav-contact-pop-close"
-                onClick={() => setContactOpen(false)}
-                aria-label="关闭"
-              >
-                ×
-              </button>
-            </div>
-            <a className="nav-contact-pop-row" href="mailto:ink000608bp@qq.com">
-              <small>EMAIL</small>
-              <strong>ink000608bp@qq.com</strong>
-            </a>
-            <div className="nav-contact-pop-row">
-              <small>XIAOHONGSHU</small>
-              <strong>63016955145</strong>
-            </div>
-          </div>
-        </>
-      )}
     </header>
   );
 }
